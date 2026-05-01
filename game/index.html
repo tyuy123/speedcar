@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speed Car - 极速赛车</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Arial', sans-serif;
+        }
+        #game-container {
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        #loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1a1a2e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #f39c12;
+            font-size: 24px;
+            font-family: Arial, sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading">正在加载游戏...</div>
+    <div id="game-container"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+    <script>
+        window.onload = function() {
+            document.getElementById('loading').style.display = 'none';
+            
+            const scripts = [
+                'js/config.js',
+                'js/scenes/PreloadScene.js',
+                'js/scenes/MenuScene.js',
+                'js/scenes/GameScene.js',
+                'js/scenes/GameOverScene.js',
+                'js/main.js'
+            ];
+            
+            let loaded = 0;
+            
+            function loadScript(src) {
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = function() {
+                    loaded++;
+                    if (loaded < scripts.length) {
+                        loadScript(scripts[loaded]);
+                    }
+                };
+                document.body.appendChild(script);
+            }
+            
+            loadScript(scripts[0]);
+        };
+    </script>
+</body>
+</html>
