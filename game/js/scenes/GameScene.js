@@ -10,6 +10,8 @@ class GameScene extends Phaser.Scene {
         this.lastObstacleTime = 0;
         this.lanePositions = [];
         this.roadMarkers = [];
+        this.pauseOverlay = null;
+        this.pauseText = null;
     }
 
     init() {
@@ -116,14 +118,45 @@ class GameScene extends Phaser.Scene {
                 fill: GameConfig.colors.accent
             }
         ).setOrigin(1, 0);
+        
+        this.createPauseUI();
+    }
+    
+    createPauseUI() {
+        this.pauseOverlay = this.add.graphics();
+        this.pauseOverlay.fillStyle(0x000000, 0.7);
+        this.pauseOverlay.fillRect(0, 0, GameConfig.width, GameConfig.height);
+        this.pauseOverlay.setVisible(false);
+        
+        this.pauseText = this.add.text(
+            GameConfig.width / 2,
+            GameConfig.height / 2 - 30,
+            '游戏暂停',
+            {
+                font: 'bold 36px Arial',
+                fill: GameConfig.colors.text
+            }
+        ).setOrigin(0.5, 0.5);
+        this.pauseText.setVisible(false);
+        
+        this.pauseHint = this.add.text(
+            GameConfig.width / 2,
+            GameConfig.height / 2 + 30,
+            '按空格键继续',
+            {
+                font: 'bold 20px Arial',
+                fill: GameConfig.colors.accent
+            }
+        ).setOrigin(0.5, 0.5);
+        this.pauseHint.setVisible(false);
     }
 
     createControls() {
         this.cursors = this.input.keyboard.createCursorKeys();
-        this.keys = this.input.keyboard.addKeys('A, D, LEFT, RIGHT');
+        this.keys = this.input.keyboard.addKeys('A, D, LEFT, RIGHT, SPACE');
         
         this.input.on('pointerdown', (pointer) => {
-            if (GameState.isGameOver) return;
+            if (GameState.isGameOver || GameState.isPaused) return;
             
             if (pointer.x < this.scale.width / 2) {
                 this.movePlayerLeft();
@@ -132,10 +165,34 @@ class GameScene extends Phaser.Scene {
             }
         });
         
-        this.input.keyboard.on('keydown-LEFT', () => this.movePlayerLeft());
-        this.input.keyboard.on('keydown-RIGHT', () => this.movePlayerRight());
-        this.input.keyboard.on('keydown-A', () => this.movePlayerLeft());
-        this.input.keyboard.on('keydown-D', () => this.movePlayerRight());
+        this.input.keyboard.on('keydown-LEFT', () => {
+            if (!GameState.isPaused) this.movePlayerLeft();
+        });
+        this.input.keyboard.on('keydown-RIGHT', () => {
+            if (!GameState.isPaused) this.movePlayerRight();
+        });
+        this.input.keyboard.on('keydown-A', () => {
+            if (!GameState.isPaused) this.movePlayerLeft();
+        });
+        this.input.keyboard.on('keydown-D', () => {
+            if (!GameState.isPaused) this.movePlayerRight();
+        });
+        
+        this.input.keyboard.on('keydown-SPACE', () => {
+            if (!GameState.isGameOver) {
+                this.togglePause();
+            }
+        });
+    }
+    
+    togglePause() {
+        GameState.isPaused = !GameState.isPaused;
+        
+        this.pauseOverlay.setVisible(GameState.isPaused);
+        this.pauseText.setVisible(GameState.isPaused);
+        this.pauseHint.setVisible(GameState.isPaused);
+        
+        this.physics.world.isPaused = GameState.isPaused;
     }
 
     movePlayerLeft() {
@@ -210,7 +267,7 @@ class GameScene extends Phaser.Scene {
     }
 
     update(time, delta) {
-        if (GameState.isGameOver) return;
+        if (GameState.isGameOver || GameState.isPaused) return;
         
         this.updateGameSpeed();
         this.updateRoad();
