@@ -452,8 +452,12 @@ class PreloadScene extends Phaser.Scene {
         graphics.fillRect(-8, -3, 16, 11);
         
         graphics.fillStyle(0x2c3e50, 1);
-        graphics.font = 'bold 8px Arial';
-        graphics.fillText('TAXI', -10, 5);
+        graphics.fillRect(-6, -1, 12, 7);
+        
+        graphics.fillStyle(0xf1c40f, 1);
+        graphics.fillRect(-4, 1, 2, 3);
+        graphics.fillRect(-1, 1, 2, 3);
+        graphics.fillRect(2, 1, 2, 3);
         
         graphics.fillStyle(0xffffff, 1);
         graphics.fillEllipse(-12, 36, 5, 4);
