@@ -38,6 +38,11 @@ const GameConfig = {
         types: ['car', 'truck', 'bus']
     },
     
+    api: {
+        baseUrl: 'http://localhost:8000/api',
+        timeout: 5000
+    },
+    
     colors: {
         road: '#2c3e50',
         roadBorder: '#34495e',
@@ -56,4 +61,32 @@ const GameState = {
     isGameOver: false,
     isPaused: false,
     currentSpeed: GameConfig.road.speed
+};
+
+const CarData = {
+    playerCars: [],
+    obstacleCars: [],
+    useBackendData: false,
+    
+    getPlayerCar() {
+        if (this.playerCars.length > 0) {
+            return this.playerCars[Math.floor(Math.random() * this.playerCars.length)];
+        }
+        return null;
+    },
+    
+    getObstacleCar() {
+        if (this.obstacleCars.length > 0) {
+            return this.obstacleCars[Math.floor(Math.random() * this.obstacleCars.length)];
+        }
+        return null;
+    },
+    
+    hasPlayerCars() {
+        return this.playerCars.length > 0;
+    },
+    
+    hasObstacleCars() {
+        return this.obstacleCars.length > 0;
+    }
 };

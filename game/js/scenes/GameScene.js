@@ -7,17 +7,21 @@ class GameScene extends Phaser.Scene {
         this.obstacles = null;
         this.scoreText = null;
         this.distanceText = null;
+        this.speedText = null;
         this.lastObstacleTime = 0;
         this.lanePositions = [];
         this.roadMarkers = [];
         this.pauseOverlay = null;
         this.pauseText = null;
+        this.pauseHint = null;
+        this.currentPlayerCar = null;
     }
 
     init() {
         GameState.score = 0;
         GameState.distance = 0;
         GameState.isGameOver = false;
+        GameState.isPaused = false;
         GameState.currentSpeed = GameConfig.road.speed;
         
         const roadOffset = (GameConfig.width - GameConfig.road.roadWidth) / 2;
@@ -26,6 +30,8 @@ class GameScene extends Phaser.Scene {
             roadOffset + GameConfig.road.laneWidth * 1.5,
             roadOffset + GameConfig.road.laneWidth * 2.5
         ];
+        
+        this.currentPlayerCar = CarData.getPlayerCar();
     }
 
     create() {
@@ -73,10 +79,22 @@ class GameScene extends Phaser.Scene {
         const x = this.lanePositions[startLane];
         const y = GameConfig.height - 120;
         
-        this.player = this.physics.add.image(x, y, 'playerCar');
+        let textureKey = 'playerCar';
+        let width = GameConfig.player.width;
+        let height = GameConfig.player.height;
+        
+        if (this.currentPlayerCar && this.currentPlayerCar.textureKey) {
+            textureKey = this.currentPlayerCar.textureKey;
+            if (this.currentPlayerCar.width) width = this.currentPlayerCar.width;
+            if (this.currentPlayerCar.height) height = this.currentPlayerCar.height;
+            
+            console.log('使用玩家赛车:', textureKey, '尺寸:', width, 'x', height);
+        }
+        
+        this.player = this.physics.add.image(x, y, textureKey);
         this.player.setCollideWorldBounds(true);
-        this.player.setDisplaySize(GameConfig.player.width, GameConfig.player.height);
-        this.player.body.setSize(GameConfig.player.width * 0.7, GameConfig.player.height * 0.8);
+        this.player.setDisplaySize(width, height);
+        this.player.body.setSize(width * 0.7, height * 0.8);
         this.player.currentLane = startLane;
     }
 
@@ -321,13 +339,25 @@ class GameScene extends Phaser.Scene {
         const lane = availableLanes[Math.floor(Math.random() * availableLanes.length)];
         const x = this.lanePositions[lane];
         
-        const obstacleIndex = Math.floor(Math.random() * 5);
-        const obstacle = this.obstacles.create(x, -100, `obstacleCar${obstacleIndex}`);
+        const obstacleCar = CarData.getObstacleCar();
         
-        obstacle.setDisplaySize(GameConfig.player.width, GameConfig.player.height);
-        obstacle.body.setSize(GameConfig.player.width * 0.7, GameConfig.player.height * 0.8);
+        let textureKey = 'obstacleCar0';
+        let width = GameConfig.player.width;
+        let height = GameConfig.player.height;
+        
+        if (obstacleCar && obstacleCar.textureKey) {
+            textureKey = obstacleCar.textureKey;
+            if (obstacleCar.width) width = obstacleCar.width;
+            if (obstacleCar.height) height = obstacleCar.height;
+        }
+        
+        const obstacle = this.obstacles.create(x, -100, textureKey);
+        
+        obstacle.setDisplaySize(width, height);
+        obstacle.body.setSize(width * 0.7, height * 0.8);
         obstacle.setVelocityY(GameState.currentSpeed * 60);
         obstacle.lane = lane;
+        obstacle.carData = obstacleCar;
     }
 
     updateUI() {
